@@ -17,6 +17,9 @@ import com.shopverse.payment_service.dto.PaymentRequest;
 import com.shopverse.payment_service.dto.PaymentResponse;
 import com.shopverse.payment_service.service.PaymentService;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
+
 import jakarta.validation.Valid;
 
 @RestController
@@ -29,26 +32,30 @@ public class PaymentController {
 		this.paymentService = paymentService;
 	}
 	
+	@PreAuthorize("@paymentAuthorization.isPaymentOwnerByOrderId(#request.orderId) or hasRole('ADMIN')")
 	@PostMapping
-    public ResponseEntity<PaymentResponse> processPayment(@Valid @RequestBody PaymentRequest request) {
+    public ResponseEntity<PaymentResponse> processPayment(@P("request") @Valid @RequestBody PaymentRequest request) {
         PaymentResponse response = paymentService.processPayment(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 	
+	@PreAuthorize("@paymentAuthorization.isPaymentOwnerByOrderId(#orderId) or hasRole('ADMIN')")
 	@GetMapping("/order/{orderId}")
-    public ResponseEntity<PaymentResponse> getPaymentsByOrderId(@PathVariable Long orderId) {
+    public ResponseEntity<PaymentResponse> getPaymentsByOrderId(@P("orderId") @PathVariable Long orderId) {
 		PaymentResponse response = paymentService.getPaymentsByOrderId(orderId);
         return ResponseEntity.ok(response);
     }
 	
+	@PreAuthorize("@paymentAuthorization.isPaymentOwnerById(#paymentId) or hasRole('ADMIN')")
 	@GetMapping("/{paymentId}")
-    public ResponseEntity<PaymentResponse> getPaymentById(@PathVariable Long paymentId) {
+    public ResponseEntity<PaymentResponse> getPaymentById(@P("paymentId") @PathVariable Long paymentId) {
 		PaymentResponse response = paymentService.getPaymentById(paymentId);
         return ResponseEntity.ok(response);
     }
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PatchMapping("/{paymentId}/status")
-	public ResponseEntity<PaymentResponse> updatePaymentStatus(@PathVariable Long paymentId, @RequestParam PaymentStatus status) {
+	public ResponseEntity<PaymentResponse> updatePaymentStatus(@P("paymentId") @PathVariable Long paymentId, @RequestParam PaymentStatus status) {
 	    PaymentResponse response = paymentService.updatePaymentStatus(paymentId, status);
 	    return ResponseEntity.ok(response);
 	}

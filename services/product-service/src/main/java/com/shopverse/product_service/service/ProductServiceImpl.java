@@ -34,9 +34,16 @@ private final ProductRepository productRepository;
 	}
 	
 	private Product getProductEntity(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
-    }
+	    return productRepository.findById(id)
+	            .orElseThrow(() -> new ProductNotFoundException(
+	                    "Product not found with id: " + id));
+	}
+
+	private Product getActiveProductEntity(Long id) {
+	    return productRepository.findByIdAndIsActiveTrue(id)
+	            .orElseThrow(() -> new ProductNotFoundException(
+	                    "Product not found with id: " + id));
+	}
 	
 	@Override
 	public ProductResponse createProduct(ProductRequest request) {
@@ -53,7 +60,7 @@ private final ProductRepository productRepository;
 	@Transactional(readOnly = true)
 	@Override
 	public ProductResponse getProductById(Long id) {
-		return ProductMapper.toResponse(getProductEntity(id));
+		return ProductMapper.toResponse(getActiveProductEntity(id));
 	}
 	
 	@Override
@@ -123,7 +130,7 @@ private final ProductRepository productRepository;
 	@Override
 	public List<ProductResponse> getProductsByCategory(ProductCategory productCategory) {
 		List<ProductResponse> response = new ArrayList<>();
-		productRepository.findByProductCategory(productCategory).forEach(product -> response.add(ProductMapper.toResponse(product)));
+		productRepository.findByProductCategoryAndIsActiveTrue(productCategory).forEach(product -> response.add(ProductMapper.toResponse(product)));
 		
 		return response;
 	}
@@ -132,7 +139,7 @@ private final ProductRepository productRepository;
 	@Override
 	public List<ProductResponse> getProductsContainingName(String name) {
 		List<ProductResponse> response = new ArrayList<>();
-		productRepository.findByNameContainingIgnoreCase(name).forEach(product -> response.add(ProductMapper.toResponse(product)));
+		productRepository.findByNameContainingIgnoreCaseAndIsActiveTrue(name).forEach(product -> response.add(ProductMapper.toResponse(product)));
 		
 		return response;
 	}

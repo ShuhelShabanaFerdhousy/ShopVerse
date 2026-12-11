@@ -13,7 +13,6 @@ public final class UserMapper {
 		user.setUsername(request.getUsername());
 		user.setEmail(request.getEmail());
 		user.setPassword(request.getPassword());
-		user.setUserRole(request.getUserRole());
 		
 		return user;
 	}

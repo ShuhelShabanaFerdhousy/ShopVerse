@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
+
 import com.shopverse.order_service.dto.OrderRequest;
 import com.shopverse.order_service.dto.OrderResponse;
 import com.shopverse.order_service.dto.UpdateOrderStatusRequest;
@@ -31,26 +34,30 @@ public class OrderController {
         this.orderService = orderService;
     }
 	
+	@PreAuthorize("@userAuthorization.isOwner(#request.userId) or hasRole('ADMIN')")
 	@PostMapping
-	public ResponseEntity<OrderResponse> createOrder(@RequestBody @Valid OrderRequest request) {
+	public ResponseEntity<OrderResponse> createOrder(@P("request") @RequestBody @Valid OrderRequest request) {
 		OrderResponse response = orderService.createOrder(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 	
+	@PreAuthorize("@userAuthorization.isOrderOwner(#orderId) or hasRole('ADMIN')")
 	@GetMapping("/{orderId}")
-	public ResponseEntity<OrderResponse> getOrderById(@PathVariable Long orderId) {
+	public ResponseEntity<OrderResponse> getOrderById(@P("orderId") @PathVariable Long orderId) {
 		OrderResponse response = orderService.getOrderById(orderId);
 		return ResponseEntity.ok(response);
 	}
 	
+	@PreAuthorize("@userAuthorization.isOwner(#userId) or hasRole('ADMIN')")
 	@GetMapping
-	public ResponseEntity<List<OrderResponse>> getOrdersByUser(@RequestParam Long userId) {
+	public ResponseEntity<List<OrderResponse>> getOrdersByUser(@P("userId") @RequestParam Long userId) {
 		List<OrderResponse> response = orderService.getOrdersByUser(userId);
 		return ResponseEntity.ok(response);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PatchMapping("/{orderId}/status")
-	public ResponseEntity<OrderResponse> updateOrderStatus(@PathVariable Long orderId, @RequestBody UpdateOrderStatusRequest request) {
+	public ResponseEntity<OrderResponse> updateOrderStatus(@PathVariable Long orderId, @RequestBody @Valid UpdateOrderStatusRequest request) {
 		OrderResponse response = orderService.updateOrderStatus(orderId, request.getOrderStatus());
 		return ResponseEntity.ok(response);
 	}

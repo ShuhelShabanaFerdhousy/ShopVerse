@@ -6,6 +6,8 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -81,8 +83,22 @@ public class GlobalExceptionHandler {
 	
 	@ExceptionHandler(ResponseStatusException.class)
 	public ResponseEntity<ErrorResponse> handleResponseStatusException(ResponseStatusException ex, HttpServletRequest request) {
-	    ErrorResponse response = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), "Either email or username must be provided", request.getRequestURI());
+		HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+		
+	    ErrorResponse response = new ErrorResponse(status.value(), status.getReasonPhrase(), ex.getReason() != null ? ex.getReason() : "Request failed", request.getRequestURI());
 	    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+	}
+	
+	@ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex, HttpServletRequest request) {
+		ErrorResponse response = new ErrorResponse(HttpStatus.UNAUTHORIZED.value(), HttpStatus.UNAUTHORIZED.getReasonPhrase(), "Invalid email or password", request.getRequestURI());
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+	
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+		ErrorResponse response = new ErrorResponse(HttpStatus.FORBIDDEN.value(), HttpStatus.FORBIDDEN.getReasonPhrase(), "You do not have permission to perform this action", request.getRequestURI());
+	    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
 	}
 	
 	@ExceptionHandler(Exception.class)

@@ -9,7 +9,7 @@ import com.shopverse.cart_service.dto.UpdateCartItemRequest;
 public interface CartService {
 	CartResponse getOrCreateActiveCart(Long userId);
 	List<CartResponse> getAllCartsByUser(Long userId);
-	CartResponse getCartById(Long cartId);
+	CartResponse getCartById(Long userId, Long cartId);
 	CartResponse addItemToCart(Long userId, AddToCartRequest request);
 	CartResponse updateCartItem(Long userId, Long productId, UpdateCartItemRequest request);
 	void removeCartItem(Long userId, Long productId);

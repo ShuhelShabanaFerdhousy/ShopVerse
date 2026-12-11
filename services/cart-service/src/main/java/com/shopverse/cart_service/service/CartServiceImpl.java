@@ -83,8 +83,12 @@ public class CartServiceImpl implements CartService {
 	}
 	
 	@Override
-	public CartResponse getCartById(Long cartId) {
+	public CartResponse getCartById(Long userId, Long cartId) {
 	    Cart cart = cartRepository.findById(cartId).orElseThrow(() -> new CartNotFoundException("Cart not found with id: " + cartId));
+	    
+	    if(!cart.getUserId().equals(userId)) {
+	    	throw new CartNotFoundException("Cart not found with id: " + cartId);
+	    }
 
 	    return CartMapper.toResponse(cart);
 	}

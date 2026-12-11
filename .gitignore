@@ -9,17 +9,29 @@
 target/
 **/target/
 
-# Logs
-*.log
-logs/
-
 # IDE
 .idea/
 *.iml
+
+# Logs
+*.log
+logs/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Env
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Private keys and keystores
+*.jks
+*.p12
+*.pfx
+*.pem
+
+# JWT private key files
+jwt-private.*
+private-key.*

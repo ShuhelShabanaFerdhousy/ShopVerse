@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.shopverse.cart_service.dto.ProductResponse;
 
-@FeignClient(name = "product-service", url = "${product.service.url}")
+@FeignClient(name = "product-service")
 public interface ProductClient {
 	@GetMapping("/products/{id}")
 	ProductResponse getProductById(@PathVariable Long id);

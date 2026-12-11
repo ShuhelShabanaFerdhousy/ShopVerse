@@ -2,6 +2,7 @@ package com.shopverse.product_service.repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,8 +15,9 @@ import com.shopverse.product_service.enums.ProductCategory;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 	List<Product> findByIsActiveTrue();
-	List<Product> findByProductCategory(ProductCategory productCategory);
-	List<Product> findByNameContainingIgnoreCase(String name);
+	Optional<Product> findByIdAndIsActiveTrue(Long id);
+	List<Product> findByProductCategoryAndIsActiveTrue(ProductCategory productCategory);
+	List<Product> findByNameContainingIgnoreCaseAndIsActiveTrue(String name);
 	boolean existsByNameIgnoreCase(String name);
 	boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 	

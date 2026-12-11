@@ -2,6 +2,7 @@ package com.shopverse.user_service.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.shopverse.user_service.dto.UpdateEmailRequest;
 import com.shopverse.user_service.dto.UpdatePasswordRequest;
@@ -9,6 +10,7 @@ import com.shopverse.user_service.dto.UpdateUsernameRequest;
 import com.shopverse.user_service.dto.UserRequest;
 import com.shopverse.user_service.dto.UserResponse;
 import com.shopverse.user_service.entity.User;
+import com.shopverse.user_service.enums.UserRole;
 import com.shopverse.user_service.enums.UserStatus;
 import com.shopverse.user_service.exception.EmailAlreadyExistsException;
 import com.shopverse.user_service.exception.InvalidUserStateException;
@@ -22,10 +24,12 @@ import com.shopverse.user_service.utils.PasswordUtils;
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
-private final UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 	
-	public UserServiceImpl(UserRepository userRepository) {
+	public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
 		this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
 	}
 	
 	private User getUserEntity(Long id) {
@@ -46,6 +50,8 @@ private final UserRepository userRepository;
 		}
 		
 		User user = UserMapper.toEntity(request);
+		user.setPassword(passwordEncoder.encode(request.getPassword()));
+		user.setUserRole(UserRole.USER);
 		user.setUserStatus(UserStatus.ACTIVE);
 		
 		User savedUser = userRepository.save(user);
@@ -122,7 +128,7 @@ private final UserRepository userRepository;
 			throw new PasswordPolicyViolationException("Password should be at least 8 characters long, should contain at least 1 lowercase, 1 uppercase, 1 digit and 1 special character. Password should not contain any whitespaces.");
 		}
 		
-		user.setPassword(newPassword);
+		user.setPassword(passwordEncoder.encode(newPassword));
 		userRepository.save(user);
 	}
 	
